@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>syp hydration</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #0B0B0B; color: #fff; font-family: Helvetica, Arial, sans-serif; }
+  .wrap { max-width: 440px; margin: 0 auto; padding: 40px 24px; }
+  .brand { font-size: 52px; letter-spacing: -2px; }
+  .brand b { color: #C6FF00; font-weight: 400; }
+  h1 { font-size: 34px; font-weight: 800; line-height: 1.1; margin-top: 32px; }
+  h1 span { color: #C6FF00; }
+  p { color: #BDBDBD; font-size: 16px; line-height: 1.5; margin-top: 12px; }
+  .step { display: flex; align-items: center; gap: 14px; width: 100%; padding: 18px; margin-top: 14px; border-radius: 14px; background: #161616; border: 1px solid #2a2a2a; color: #fff; font-weight: 800; font-size: 17px; text-decoration: none; }
+  .num { flex: none; width: 34px; height: 34px; border-radius: 50%; border: 2px solid #C6FF00; color: #C6FF00; display: flex; align-items: center; justify-content: center; font-size: 16px; }
+  .step.done { border-color: #C6FF00; }
+  .step.done .num { background: #C6FF00; color: #0B0B0B; }
+  .step.done .num::after { content: "\2713"; }
+  .step.done .n { display: none; }
+  .go { margin-left: auto; color: #6B6B6B; font-size: 14px; font-weight: 400; }
+  .step.done .go { color: #C6FF00; }
+  #raffle { margin-top: 28px; padding-top: 8px; border-top: 1px solid #2a2a2a; }
+  #raffle.locked { opacity: 0.35; pointer-events: none; }
+  input { width: 100%; padding: 18px; margin-top: 14px; border-radius: 14px; border: 2px solid #2a2a2a; background: #161616; color: #fff; font-size: 18px; }
+  input:focus { outline: none; border-color: #C6FF00; }
+  .btn { display: block; width: 100%; padding: 18px; margin-top: 14px; border: 0; border-radius: 14px; font-weight: 800; font-size: 18px; text-align: center; cursor: pointer; background: #C6FF00; color: #0B0B0B; }
+  .lockmsg { color: #C6FF00; font-size: 14px; margin-top: 14px; }
+  .err { color: #ff8a8a; font-size: 14px; margin-top: 10px; }
+  .fine { font-size: 12px; color: #6B6B6B; margin-top: 14px; }
+  #done { display: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand">syp<b>.</b></div>
+
+  <div id="main">
+    <h1>Win <span>a $50 Lululemon gift card</span></h1>
+    <p>Do these 3 steps to unlock your raffle entry.</p>
+
+    <a class="step" rel="noopener" id="st-k" href="https://www.kickstarter.com/projects/syphydration/syp-turn-your-water-bottle-into-a-hydration-tracker" target="_blank" onclick="mark('k')">
+      <div class="num"><span class="n">1</span></div>Follow us on Kickstarter<span class="go">Open</span></a>
+    <a class="step" rel="noopener" id="st-s" href="https://docs.google.com/forms/d/e/1FAIpQLScMTHGkuyBQu4c4zrOpKMYPn6-MQMFJgPXAYapXc8QDhUAXVg/viewform" target="_blank" onclick="mark('s')">
+      <div class="num"><span class="n">2</span></div>Take the 5-minute survey<span class="go">Open</span></a>
+    <a class="step" rel="noopener" id="st-i" href="https://www.instagram.com/syphydration" target="_blank" onclick="mark('i')">
+      <div class="num"><span class="n">3</span></div>Follow @syphydration<span class="go">Open</span></a>
+
+    <div id="raffle" class="locked">
+      <h1 style="font-size:26px">Enter the raffle</h1>
+      <input id="email" type="email" inputmode="email" placeholder="Your email">
+      <input id="phone" type="tel" inputmode="tel" placeholder="Phone (optional, to text the winner)">
+      <div class="err" id="err"></div>
+      <button class="btn" id="send" onclick="send()">Enter the raffle</button>
+      <div class="fine">No purchase necessary. One entry per person. Winner drawn after the event.</div>
+    </div>
+    <div class="lockmsg" id="lockmsg">Finish all 3 steps to unlock.</div>
+  </div>
+
+  <div id="done">
+    <h1>You're in. <span>Good luck.</span></h1>
+    <p>We'll email or text you if you win. Thanks for helping us build syp.</p>
+  </div>
+</div>
+<script>
+  var done = {};
+  try { done = JSON.parse(localStorage.getItem('syp-steps') || '{}'); } catch (e) {}
+  function refresh() {
+    ['k', 's', 'i'].forEach(function (k) {
+      document.getElementById('st-' + k).classList.toggle('done', !!done[k]);
+      document.getElementById('st-' + k).querySelector('.go').textContent = done[k] ? 'Done' : 'Open';
+    });
+    var all = done.k && done.s && done.i;
+    document.getElementById('raffle').classList.toggle('locked', !all);
+    document.getElementById('lockmsg').style.display = all ? 'none' : 'block';
+  }
+  function mark(k) {
+    done[k] = true;
+    try { localStorage.setItem('syp-steps', JSON.stringify(done)); } catch (e) {}
+    setTimeout(refresh, 300);
+  }
+  refresh();
+  var ENDPOINT = 'https://script.google.com/macros/s/AKfycbxsCYFq_xsqSvVfQuagXyM_xq7n1b9SRJC0Wv2idf8xr7WB4CFqJVUXdFArOWx0ecQbcA/exec';
+  function send() {
+    var email = document.getElementById('email').value.trim();
+    var phone = document.getElementById('phone').value.trim();
+    var err = document.getElementById('err');
+    var b = document.getElementById('send');
+    err.textContent = '';
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { err.textContent = "That email doesn't look right. Try again?"; return; }
+    if (phone && phone.replace(/\D/g, '').length < 10) { err.textContent = 'That phone number looks short. Fix it or leave it blank.'; return; }
+    b.disabled = true; b.textContent = 'Sending...';
+    fetch(ENDPOINT, { method: 'POST', mode: 'no-cors', body: new URLSearchParams({ email: email, phone: phone }) })
+      .then(function () {
+        document.getElementById('main').style.display = 'none';
+        document.getElementById('done').style.display = 'block';
+      })
+      .catch(function () {
+        err.textContent = 'No connection. Try again?';
+        b.disabled = false; b.textContent = 'Enter the raffle';
+      });
+  }
+</script>
+</body>
+</html>
