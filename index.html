@@ -36,14 +36,12 @@
 
   <div id="main">
     <h1>Win <span>a $50 Lululemon gift card</span></h1>
-    <p>Do these 3 steps to unlock your raffle entry.</p>
+    <p>Do these 2 steps to unlock your raffle entry.</p>
 
     <a class="step" rel="noopener" id="st-k" href="https://www.kickstarter.com/projects/syphydration/syp-turn-your-water-bottle-into-a-hydration-tracker" target="_blank" onclick="mark('k')">
       <div class="num"><span class="n">1</span></div>Follow us on Kickstarter<span class="go">Open</span></a>
-    <a class="step" rel="noopener" id="st-s" href="https://docs.google.com/forms/d/e/1FAIpQLScMTHGkuyBQu4c4zrOpKMYPn6-MQMFJgPXAYapXc8QDhUAXVg/viewform" target="_blank" onclick="mark('s')">
-      <div class="num"><span class="n">2</span></div>Take the 5-minute survey<span class="go">Open</span></a>
     <a class="step" rel="noopener" id="st-i" href="https://www.instagram.com/syphydration" target="_blank" onclick="mark('i')">
-      <div class="num"><span class="n">3</span></div>Follow @syphydration<span class="go">Open</span></a>
+      <div class="num"><span class="n">2</span></div>Follow @syphydration<span class="go">Open</span></a>
 
     <div id="raffle" class="locked">
       <h1 style="font-size:26px">Enter the raffle</h1>
@@ -53,7 +51,7 @@
       <button class="btn" id="send" onclick="send()">Enter the raffle</button>
       <div class="fine">No purchase necessary. One entry per person. Winner drawn after the event.</div>
     </div>
-    <div class="lockmsg" id="lockmsg">Finish all 3 steps to unlock.</div>
+    <div class="lockmsg" id="lockmsg">Finish both steps to unlock.</div>
   </div>
 
   <div id="done">
@@ -65,11 +63,11 @@
   var done = {};
   try { done = JSON.parse(localStorage.getItem('syp-steps') || '{}'); } catch (e) {}
   function refresh() {
-    ['k', 's', 'i'].forEach(function (k) {
+    ['k', 'i'].forEach(function (k) {
       document.getElementById('st-' + k).classList.toggle('done', !!done[k]);
       document.getElementById('st-' + k).querySelector('.go').textContent = done[k] ? 'Done' : 'Open';
     });
-    var all = done.k && done.s && done.i;
+    var all = done.k && done.i;
     document.getElementById('raffle').classList.toggle('locked', !all);
     document.getElementById('lockmsg').style.display = all ? 'none' : 'block';
   }
